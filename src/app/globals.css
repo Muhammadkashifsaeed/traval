@@ -349,7 +349,7 @@ a { color: inherit; text-decoration: none; }
 .home-hero-slide { opacity: 0; visibility: hidden; pointer-events: none; transform: translate3d(2.4%, 0, 0); transition: opacity 620ms cubic-bezier(.22, 1, .36, 1), transform 760ms cubic-bezier(.22, 1, .36, 1), visibility 0s linear 760ms; }
 .home-hero-slide.is-active { opacity: 1; visibility: visible; transform: translate3d(0, 0, 0); transition: opacity 620ms cubic-bezier(.22, 1, .36, 1), transform 760ms cubic-bezier(.22, 1, .36, 1), visibility 0s; }
 .home-hero-slide.is-leaving { opacity: 0; visibility: visible; transform: translate3d(-2.4%, 0, 0); transition: opacity 620ms cubic-bezier(.22, 1, .36, 1), transform 760ms cubic-bezier(.22, 1, .36, 1), visibility 0s; }
-.hero-travel-globe { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 72% 50%, rgb(182 154 104 / 9%), transparent 29%); pointer-events: none; }
+.hero-travel-globe { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: transparent; pointer-events: none; }
 .hero-travel-globe canvas { display: block; width: 100%; height: 100%; }
 .home-hero-photo { object-position: center 52%; transform: scale(1.055); transition: transform 4.2s linear; will-change: transform; }
 .home-hero-slide.is-active .home-hero-photo { transform: scale(1); }

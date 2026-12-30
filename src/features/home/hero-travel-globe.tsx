@@ -40,12 +40,6 @@ export function HeroTravelGlobe() {
     scene.add(globe);
 
     const radius = 1.68;
-    const shell = new THREE.Mesh(
-      new THREE.SphereGeometry(radius, 48, 32),
-      new THREE.MeshBasicMaterial({ color: 0x23342c, transparent: true, opacity: 0.07, depthWrite: false }),
-    );
-    globe.add(shell);
-
     const gridMaterial = new THREE.LineBasicMaterial({ color: 0xd8c19a, transparent: true, opacity: 0.28, depthWrite: false });
     const addLine = (points: THREE.Vector3[], opacity = 0.28) => {
       const line = new THREE.Line(
@@ -68,31 +62,6 @@ export function HeroTravelGlobe() {
       addLine(points, longitude % 60 === 0 ? 0.28 : 0.18);
     }
 
-    const routes = [
-      { from: [22, 55], to: [35, 135] },
-      { from: [22, 55], to: [31, 121] },
-      { from: [22, 55], to: [13, 100] },
-    ].map(({ from, to }) => {
-      const start = pointOnGlobe(from[0], from[1], radius + 0.02);
-      const end = pointOnGlobe(to[0], to[1], radius + 0.02);
-      const control = start.clone().add(end).normalize().multiplyScalar(radius + 0.38);
-      const curve = new THREE.QuadraticBezierCurve3(start, control, end);
-      const route = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(curve.getPoints(42)),
-        new THREE.LineBasicMaterial({ color: 0xf0d39c, transparent: true, opacity: 0.34, depthWrite: false }),
-      );
-      globe.add(route);
-
-      const pulseMaterial = new THREE.LineBasicMaterial({ color: 0xffe4b6, transparent: true, opacity: 0.86, depthWrite: false });
-      const pulse = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(Array.from({ length: 8 }, () => new THREE.Vector3())),
-        pulseMaterial,
-      );
-      pulse.frustumCulled = false;
-      globe.add(pulse);
-      return { curve, pulse, pulseMaterial };
-    });
-
     const resize = () => {
       const width = host.clientWidth;
       const height = host.clientHeight;
@@ -101,8 +70,8 @@ export function HeroTravelGlobe() {
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
       const compact = width < 720;
-      globe.scale.setScalar(compact ? 0.66 : 1);
-      globe.position.set(compact ? 0.25 : Math.min(2.35, (width / height) * 1.08), compact ? -0.3 : 0.02, 0);
+      globe.scale.setScalar(compact ? 0.74 : 1.16);
+      globe.position.set(compact ? 0.25 : Math.min(2.05, (width / height) * 0.98), compact ? -0.3 : 0.02, 0);
     };
 
     resize();
@@ -118,19 +87,7 @@ export function HeroTravelGlobe() {
       if (document.hidden) return;
       if (!reduceMotion) {
         elapsed += Math.min((time - previousTime) / 1000, 0.05);
-        globe.rotation.y = Math.sin(elapsed * 0.13) * 0.12 + elapsed * 0.025;
-        globe.rotation.x = -0.08 + Math.sin(elapsed * 0.18) * 0.025;
-        routes.forEach(({ curve, pulse, pulseMaterial }, index) => {
-          const progress = (elapsed * 0.11 + index * 0.31) % 0.9;
-          const positions = pulse.geometry.getAttribute("position") as THREE.BufferAttribute;
-          for (let pointIndex = 0; pointIndex < positions.count; pointIndex += 1) {
-            const along = (pointIndex / (positions.count - 1)) * 0.1;
-            const point = curve.getPoint(progress + along);
-            positions.setXYZ(pointIndex, point.x, point.y, point.z);
-          }
-          positions.needsUpdate = true;
-          pulseMaterial.opacity = 0.58 + (Math.sin(elapsed * 2 + index) + 1) * 0.16;
-        });
+        globe.rotation.y = elapsed * 0.018;
       }
       previousTime = time;
       renderer.render(scene, camera);
