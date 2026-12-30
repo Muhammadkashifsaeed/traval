@@ -21,6 +21,7 @@ export function CinematicHero() {
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [manualVideoPlayback, setManualVideoPlayback] = useState(false);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -34,12 +35,12 @@ export function CinematicHero() {
     const video = heroVideoRef.current;
     if (!video) return;
 
-    if (activeSlide === 0 && !isPaused && reduceMotion === false) {
+    if (activeSlide === 0 && !isPaused && (reduceMotion === false || manualVideoPlayback)) {
       void video.play().catch(() => undefined);
     } else {
       video.pause();
     }
-  }, [activeSlide, isPaused, reduceMotion]);
+  }, [activeSlide, isPaused, manualVideoPlayback, reduceMotion]);
 
   useGSAP(() => {
     const hero = heroRef.current;
@@ -63,6 +64,7 @@ export function CinematicHero() {
             >
               <video
                 className="home-hero-video"
+                id="home-hero-video"
                 loop
                 muted
                 playsInline
@@ -145,16 +147,25 @@ export function CinematicHero() {
               />
             ))}
           </div>
-          {!reduceMotion && (
-            <button
-              aria-label={isPaused ? "Resume featured travel scenes" : "Pause featured travel scenes"}
-              className="home-hero-carousel-toggle"
-              onClick={() => setIsPaused((paused) => !paused)}
-              type="button"
-            >
-              {isPaused ? <Play aria-hidden="true" size={13} /> : <Pause aria-hidden="true" size={13} />}
-            </button>
-          )}
+          <button
+            aria-controls="home-hero-video"
+            aria-label={reduceMotion === true
+              ? manualVideoPlayback ? "Pause hero video" : "Play hero video"
+              : isPaused ? "Resume featured travel scenes" : "Pause featured travel scenes"}
+            className="home-hero-carousel-toggle"
+            onClick={() => {
+              if (reduceMotion === true) {
+                setManualVideoPlayback((playing) => !playing);
+              } else {
+                setIsPaused((paused) => !paused);
+              }
+            }}
+            type="button"
+          >
+            {(reduceMotion === true ? manualVideoPlayback : !isPaused)
+              ? <Pause aria-hidden="true" size={13} />
+              : <Play aria-hidden="true" size={13} />}
+          </button>
         </div>
       </div>
     </section>
