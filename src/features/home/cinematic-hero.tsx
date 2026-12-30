@@ -20,6 +20,7 @@ export function CinematicHero() {
   const heroRef = useRef<HTMLElement>(null);
   const heroVideoRef = useRef<HTMLVideoElement>(null);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [previousSlide, setPreviousSlide] = useState<number | null>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [manualVideoPlayback, setManualVideoPlayback] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -27,7 +28,10 @@ export function CinematicHero() {
   useEffect(() => {
     if (reduceMotion || isPaused) return;
     const duration = activeSlide === 0 ? 12_000 : 4_200;
-    const timer = window.setTimeout(() => setActiveSlide((current) => (current + 1) % heroSlides.length), duration);
+    const timer = window.setTimeout(() => {
+      setPreviousSlide(activeSlide);
+      setActiveSlide((current) => (current + 1) % heroSlides.length);
+    }, duration);
     return () => window.clearTimeout(timer);
   }, [activeSlide, isPaused, reduceMotion]);
 
@@ -41,6 +45,12 @@ export function CinematicHero() {
       video.pause();
     }
   }, [activeSlide, isPaused, manualVideoPlayback, reduceMotion]);
+
+  function showSlide(nextSlide: number) {
+    if (nextSlide === activeSlide) return;
+    setPreviousSlide(activeSlide);
+    setActiveSlide(nextSlide);
+  }
 
   useGSAP(() => {
     const hero = heroRef.current;
@@ -59,7 +69,7 @@ export function CinematicHero() {
           slide.kind === "video" ? (
             <div
               aria-hidden="true"
-              className={`home-hero-media home-hero-slide ${index === activeSlide ? "is-active" : ""}`}
+              className={`home-hero-media home-hero-slide ${index === activeSlide ? "is-active" : index === previousSlide ? "is-leaving" : ""}`}
               key={slide.src}
             >
               <video
@@ -79,7 +89,7 @@ export function CinematicHero() {
           ) : (
             <ResponsiveImage
               alt={slide.alt}
-              frameClassName={`home-hero-media home-hero-slide ${index === activeSlide ? "is-active" : ""}`}
+              frameClassName={`home-hero-media home-hero-slide ${index === activeSlide ? "is-active" : index === previousSlide ? "is-leaving" : ""}`}
               imageClassName="home-hero-photo"
               key={slide.src}
               loading="lazy"
@@ -118,7 +128,7 @@ export function CinematicHero() {
       <button
         aria-label="Previous featured destination"
         className="home-hero-carousel-arrow home-hero-carousel-arrow-prev"
-        onClick={() => setActiveSlide((current) => (current - 1 + heroSlides.length) % heroSlides.length)}
+        onClick={() => showSlide((activeSlide - 1 + heroSlides.length) % heroSlides.length)}
         type="button"
       >
         <ChevronLeft aria-hidden="true" size={19} />
@@ -126,7 +136,7 @@ export function CinematicHero() {
       <button
         aria-label="Next featured destination"
         className="home-hero-carousel-arrow home-hero-carousel-arrow-next"
-        onClick={() => setActiveSlide((current) => (current + 1) % heroSlides.length)}
+        onClick={() => showSlide((activeSlide + 1) % heroSlides.length)}
         type="button"
       >
         <ChevronRight aria-hidden="true" size={19} />
@@ -142,7 +152,7 @@ export function CinematicHero() {
                 aria-pressed={activeSlide === index}
                 className={`home-hero-carousel-dot ${activeSlide === index ? "is-active" : ""}`}
                 key={slide.src}
-                onClick={() => setActiveSlide(index)}
+                onClick={() => showSlide(index)}
                 type="button"
               />
             ))}
