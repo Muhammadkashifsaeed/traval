@@ -11,22 +11,35 @@ import { gsap } from "@/lib/animations/gsap";
 import { HeroTravelGlobe } from "@/features/home/hero-travel-globe";
 
 const heroSlides = [
-  { src: "/media/hero/italian-coast-blue-hour.webp", label: "Amalfi Coast / Italy", alt: "The Amalfi Coast at blue hour" },
-  { src: "/media/services/umrah-makkah.webp", label: "Makkah / Hajj and Umrah", alt: "The Kaaba at Masjid al-Haram in Makkah" },
-  { src: "/media/services/asia-kyoto.webp", label: "Kyoto / Japan", alt: "A traditional Kyoto lane beneath spring blossom" },
-];
+  { kind: "video", src: "/media/hero/amalfi-coast-travel.mp4", poster: "/media/hero/italian-coast-blue-hour.webp", label: "Amalfi Coast / Italy", alt: "A cinematic aerial view of the Amalfi coastline" },
+  { kind: "image", src: "/media/services/umrah-makkah.webp", label: "Makkah / Hajj and Umrah", alt: "The Kaaba at Masjid al-Haram in Makkah" },
+  { kind: "image", src: "/media/services/asia-kyoto.webp", label: "Kyoto / Japan", alt: "A traditional Kyoto lane beneath spring blossom" },
+] as const;
 
 export function CinematicHero() {
   const heroRef = useRef<HTMLElement>(null);
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (reduceMotion || isPaused) return;
-    const timer = window.setInterval(() => setActiveSlide((current) => (current + 1) % heroSlides.length), 4200);
-    return () => window.clearInterval(timer);
-  }, [isPaused, reduceMotion]);
+    const duration = activeSlide === 0 ? 12_000 : 4_200;
+    const timer = window.setTimeout(() => setActiveSlide((current) => (current + 1) % heroSlides.length), duration);
+    return () => window.clearTimeout(timer);
+  }, [activeSlide, isPaused, reduceMotion]);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    if (activeSlide === 0 && !isPaused && reduceMotion === false) {
+      void video.play().catch(() => undefined);
+    } else {
+      video.pause();
+    }
+  }, [activeSlide, isPaused, reduceMotion]);
 
   useGSAP(() => {
     const hero = heroRef.current;
@@ -42,17 +55,36 @@ export function CinematicHero() {
     <section aria-labelledby="home-hero-title" className="home-hero" ref={heroRef}>
       <div aria-hidden="true" className="home-hero-slides">
         {heroSlides.map((slide, index) => (
-          <ResponsiveImage
-            alt={slide.alt}
-            fetchPriority={index === 0 ? "high" : undefined}
-            frameClassName={`home-hero-media home-hero-slide ${index === activeSlide ? "is-active" : ""}`}
-            imageClassName="home-hero-photo"
-            key={slide.src}
-            loading={index === 0 ? undefined : "lazy"}
-            preload={index === 0}
-            sizes="100vw"
-            src={slide.src}
-          />
+          slide.kind === "video" ? (
+            <div
+              aria-hidden="true"
+              className={`home-hero-media home-hero-slide ${index === activeSlide ? "is-active" : ""}`}
+              key={slide.src}
+            >
+              <video
+                className="home-hero-video"
+                loop
+                muted
+                playsInline
+                poster={slide.poster}
+                preload={index === activeSlide ? "auto" : "none"}
+                ref={heroVideoRef}
+                tabIndex={-1}
+              >
+                <source src={slide.src} type="video/mp4" />
+              </video>
+            </div>
+          ) : (
+            <ResponsiveImage
+              alt={slide.alt}
+              frameClassName={`home-hero-media home-hero-slide ${index === activeSlide ? "is-active" : ""}`}
+              imageClassName="home-hero-photo"
+              key={slide.src}
+              loading="lazy"
+              sizes="100vw"
+              src={slide.src}
+            />
+          )
         ))}
       </div>
       <HeroTravelGlobe />
@@ -115,7 +147,7 @@ export function CinematicHero() {
           </div>
           {!reduceMotion && (
             <button
-              aria-label={isPaused ? "Resume image carousel" : "Pause image carousel"}
+              aria-label={isPaused ? "Resume featured travel scenes" : "Pause featured travel scenes"}
               className="home-hero-carousel-toggle"
               onClick={() => setIsPaused((paused) => !paused)}
               type="button"
