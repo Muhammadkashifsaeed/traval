@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FullScreenMenu } from "@/components/layout/full-screen-menu";
 import { MobileNavigation } from "@/components/layout/mobile-navigation";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { siteConfig } from "@/config/site";
 
 export function SiteHeader() {
@@ -30,8 +31,7 @@ export function SiteHeader() {
       <header className={`site-header ${scrolled ? "is-scrolled" : ""} ${menuOpen ? "is-menu-open" : ""}`}>
         <div className="site-header-inner">
           <Link aria-label={`${siteConfig.brandName} home`} className="site-wordmark" href="/">
-            <span>{siteConfig.brandName}</span>
-            <span className="site-wordmark-note">Private travel, considered</span>
+            <BrandLogo brandName={siteConfig.brandName} />
           </Link>
           <div className="site-header-actions">
             <MobileNavigation buttonRef={toggleRef} open={menuOpen} onToggle={() => setMenuOpen((value) => !value)} />

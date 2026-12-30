@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { siteConfig } from "@/config/site";
 
 const footerGroups = [
@@ -40,7 +41,7 @@ export function SiteFooter() {
       <div className="site-footer-main">
         <div className="site-footer-brand-column">
           <span className="site-footer-eyebrow">Thoughtful travel / personal support</span>
-          <Link aria-label={`${siteConfig.brandName} home`} className="site-footer-brand" href="/">{siteConfig.brandName}</Link>
+          <Link aria-label={`${siteConfig.brandName} home`} className="site-footer-brand" href="/"><BrandLogo brandName={siteConfig.brandName} variant="footer" /></Link>
           <p>Hajj and Umrah, flights, stays, tours and visa inquiries, planned around the details that matter to you.</p>
           <Link className="site-footer-cta" href="/booking">Plan / book a journey <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.5} /></Link>
         </div>
